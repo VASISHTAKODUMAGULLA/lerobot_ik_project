@@ -2,8 +2,8 @@
 
 ## Team members
 
-Vasishta Kodumagulla
-Emma Tervola
+Vasishta Kodumagulla <br>
+Emma Tervola <br>
 Sara Turja
 
 ## Brief project description
