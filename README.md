@@ -50,12 +50,19 @@ conda activate lerobot_ik
 
 You should run the simulations before testing code on the actual robot to avoid breaking it. 
 
+You can run a mujoco simulation of your chosen trajectory by specifiying the path. 
+
+i.e.
 ```
-python simulation/mujoco_demo.py
+python simulation/mujoco_demo.py --shape triangle --viewer
 ```
 
+This should open the mujoco viewer and the simulation will start automatically. Once the simulation ends the program will terminate. 
+
+### unit tests
 
 Induvidual unit tests for the forward and inverse kinematics can be run with 
+
 ```
 python simulation/test_fk.py
 ```
