@@ -12,9 +12,7 @@ The project is carried out on the LeRobot SO-101, a low-cost, open-source roboti
 arm developed by TheRobotStudio in collaboration with Hugging Face. It has five
 revolute joints (shoulder pan, shoulder lift, elbow flex, wrist flex and wrist roll)
 position and orient the gripper, and the sixth motor opens and closes the gripper
-jaw. Its low cost and open hardware make it well suited for teaching, but also
-introduce realistic challenges such as limited joint ranges, link offsets that do
-not follow the visible shape of the parts, and calibration uncertainty.
+jaw. 
 
 The objective of the project is to develop an inverse-kinematics-based Cartesian
 control system that moves the end effector of the SO-101 to desired positions or
@@ -22,6 +20,8 @@ poses. Achieving this requires combining the main concepts of the course
 Introduction to Robotic Manipulation: forward and inverse kinematics, the
 manipulator Jacobian, numerical optimization, joint-limit handling, singularity
 awareness, trajectory generation and robot control.
+
+
 
 ## Installation/setup instructions
 
@@ -71,9 +71,28 @@ python simulation/test_ik.py
 
 ## Brief description of the main files
 
-
-The forward kinematics of the robot were implemented in python in file "forward\_kinematics.py". It's validation is done in "test_fk.py"
-
-
-The inverse kinematics of the robot were implemented in python in file "inverse\_kinematics.py". It's validation is done in "test_ik.py"
-
+```
+lerobot_ik_project/
+|-- README.md                   
+|-- requirements.txt            Python dependencies
+|
+|-- src/
+|   |-- forward_kinematics.py   FK: joint angles -> end-effector pose T0e = f(q)
+|   |-- jacobian.py             Manipulator Jacobian
+|   |-- inverse_kinematics.py   Damped least-squares IK with joint limits and singularity handling
+|   |-- trajectory.py           Cartesian path generation (shapes/waypoints) and smooth time scaling
+|   `-- robot_control.py        Control loop, step limiting, model-to-motor conversion
+|
+|-- simulation/
+|   `-- mujoco_demo.py          Runs and logs the Cartesian tracking demo in MuJoCo
+|
+|-- hardware/
+|   `-- lerobot_demo.py         Runs the final demonstration on the physical SO-101
+|
+|-- tests/
+|   |-- test_fk.py              Validates FK on several configurations
+|   `-- test_ik.py              Checks IK convergence, joint limits, and failure cases
+|
+`-- results/
+    |-- figures/                Plots used in the report
+```
