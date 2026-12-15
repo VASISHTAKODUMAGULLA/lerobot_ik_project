@@ -2,7 +2,7 @@
 
 ## Team members
 
-Vasishta Kodumagulla <br>
+Vasista Kodumagulla <br>
 Emma Tervola <br>
 Sara Turja
 
