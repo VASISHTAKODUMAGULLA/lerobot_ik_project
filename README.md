@@ -25,6 +25,11 @@ This branch (`phase_3_real`) contains the phase 3 work on the **physical robot**
 traces a square, rectangle, triangle, circle or a 3D waypoint path, and can learn from
 its own tracking error between runs.
 
+![Circle, square, triangle and rectangle traced by the real robot in the vertical plane](results/figures/robot_vertical.png)
+
+*Shapes traced by the real SO-101 in the vertical plane. The circle and square use the
+learned correction; the triangle and rectangle do not.*
+
 ### How it works
 
 1. **Trajectory** (`trajectory.py`): the shape becomes a smooth Cartesian path with quintic
@@ -38,6 +43,31 @@ its own tracking error between runs.
 
 Positions use frame {0}, which lies on the table directly below the shoulder-pan axis:
 x forward, y left, z up.
+
+## Demo videos
+
+<!--
+HOW TO ADD A VIDEO
+1. Open this README on GitHub (branch phase_3_real) and click the pencil icon.
+2. Drag the .mp4 file into the editor, on the empty line under the right heading.
+   GitHub uploads it and inserts a link (https://github.com/user-attachments/assets/...).
+3. Keep that link alone on its own line, with an empty line above and below, so that it
+   shows as a player. Delete the "Video coming soon" line and commit.
+Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to YouTube and use
+   [![Title](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
+-->
+
+### Shapes on the vertical plane
+
+*Video coming soon.*
+
+### Shapes above the table
+
+*Video coming soon.*
+
+### Before and after learning
+
+*Video coming soon.*
 
 ## Installation/setup instructions
 
@@ -193,7 +223,15 @@ Raise `z` in `TABLE` (`src/trajectory.py`) for the first runs on a new robot.
 | Inverse kinematics, 500 random reachable targets | 471 solved (94.2 %), no joint-limit violations |
 | Simulated tracking, all shapes and planes | RMS error 0.32–0.36 mm, max 0.67 mm |
 
-Tracking error on the real robot, from the logs in `results/`:
+### Simulation
+
+![Simulated square and its tracking error over time](results/sim_square_vertical.png)
+
+*In MuJoCo the traced square lies on top of the desired one; the error stays below 0.7 mm.*
+
+### Real robot
+
+Tracking error from the logs in `results/`:
 
 | Shape | Plane | Learned correction | RMS error | Max error |
 |---|---|---|---|---|
@@ -208,6 +246,13 @@ Tracking error on the real robot, from the logs in `results/`:
 
 The real-robot position is computed from the measured joint angles with our forward
 kinematics, so errors in the calibration or the mechanics are not included.
+
+![Shapes traced by the real robot above the table, with the tool height over time](results/figures/robot_table.png)
+
+*The `table` plane without learning. Top: seen from above. Bottom: height of the tool
+point, which sags well below the commanded 30 mm.*
+
+`python results/make_figures.py` redraws the real-robot figures from the latest logs.
 
 ## Brief description of the main files
 
@@ -241,6 +286,8 @@ lerobot_ik_project/
 |-- calibration_files/            Robot calibration (one file per robot)
 |-- model_files/                  MuJoCo model and meshes of the SO-101
 |-- results/                      Plots, logs (CSV) and learned corrections (NPZ)
+|   |-- make_figures.py           Draws the README figures from the logs
+|   `-- figures/                  README figures
 |
 |-- so101_utils.py                Course utilities for the servos (used by robot_io.py)
 `-- so101_*.py, run_mujoco_simulation.py    Other course utilities and templates
