@@ -1,0 +1,247 @@
+# Lerobot Inverse Kinematics
+
+Cartesian shape tracing with the LeRobot SO-101 arm, in MuJoCo and on the real robot.
+
+## Team members
+
+Vasista Kodumagulla <br>
+Emma Tervola <br>
+Sara Turja
+
+## Brief project description
+
+The project is carried out on the LeRobot SO-101, a low-cost, open-source robotic
+arm developed by TheRobotStudio in collaboration with Hugging Face. Five revolute
+joints (shoulder pan, shoulder lift, elbow flex, wrist flex and wrist roll) position
+and orient the gripper, and a sixth motor opens and closes the gripper jaw.
+
+The objective is an inverse-kinematics-based Cartesian control system that moves the
+end effector along desired paths. It combines the main concepts of the course
+Introduction to Robotic Manipulation: forward and inverse kinematics, the manipulator
+Jacobian, numerical optimization, joint-limit handling, trajectory generation and
+robot control.
+
+This branch (`phase_3_real`) contains the phase 3 work on the **physical robot**. The arm
+traces a square, rectangle, triangle, circle or a 3D waypoint path, and can learn from
+its own tracking error between runs.
+
+### How it works
+
+1. **Trajectory** (`trajectory.py`): the shape becomes a smooth Cartesian path with quintic
+   time scaling, so the motion starts and stops with zero velocity.
+2. **Inverse kinematics** (`planner.py`): damped least squares solves every sample of the
+   path (50 per second), starting each time from the previous solution. Only the position
+   is controlled; the gripper orientation is free.
+3. **Safety checks** (`planner.py`): the whole plan is checked before anything moves.
+4. **Execution**: the joint targets are streamed to MuJoCo or to the servos, and the
+   measured motion is compared with the desired path.
+
+Positions use frame {0}, which lies on the table directly below the shoulder-pan axis:
+x forward, y left, z up.
+
+## Installation/setup instructions
+
+Instructions for assembling and calibrating the SO-101 are at
+https://huggingface.co/docs/lerobot/so101.
+
+You need Git and Python 3.12. Miniforge is recommended for managing the environment.
+
+### 1. Clone this branch
+
+```
+git clone -b phase_3_real https://github.com/VASISHTAKODUMAGULLA/lerobot_ik_project.git
+cd lerobot_ik_project
+```
+
+### 2. Create and activate a conda environment
+
+```
+conda create -n lerobot python=3.12 -y
+conda activate lerobot
+```
+
+### 3. Install the dependencies
+
+```
+pip install -r requirements.txt
+```
+
+This is enough for the simulation, the tests and the dry run. To move the real robot,
+also install LeRobot with Feetech servo support:
+
+```
+pip install "lerobot[feetech]"
+```
+
+## Instructions for running the MuJoCo simulation
+
+Run the simulation before trying anything on the real robot. Run all commands from the
+repository root.
+
+```
+python sim/run_shapes_mujoco.py --shape circle --plane vertical --viewer
+python sim/run_shapes_mujoco.py --shape all --plane table
+```
+
+| Option | Values | Default |
+|---|---|---|
+| `--shape` | `square`, `rectangle`, `triangle`, `circle`, `waypoints`, `all` | `all` |
+| `--plane` | `vertical`, `horizontal`, `table` | `vertical` |
+| `--segment-time` | seconds per straight edge | 3 |
+| `--circle-time` | seconds for the circle | 12 |
+| `--viewer` | show the motion live | off |
+
+The script prints the tracking error and saves a plot for each shape in `results/`.
+
+The planes are set at the bottom of `src/trajectory.py`:
+
+| Plane | Position |
+|---|---|
+| `vertical` | upright, 22 cm in front of the robot, centred 20 cm above the table |
+| `horizontal` | flat, 12 cm above the table |
+| `table` | flat, 3 cm above the table |
+
+`waypoints` is a fixed 3D path, so `--plane` does not change it.
+
+### Tests
+
+```
+python tests/test_fk.py model_files/scene.xml
+python tests/test_ik.py
+python tests/test_ik_random_500.py
+```
+
+`test_fk.py` needs the path to the scene file. To see the computed frames drawn on the
+robot model, run `python tests/view_fk.py model_files/scene.xml`.
+
+## Instructions for running the final demonstration
+
+> **Warning:** with `--execute` the arm starts moving immediately, without asking for
+> confirmation. Clear the workspace and keep a hand on the power switch.
+
+### 1. Add your calibration
+
+Copy your LeRobot calibration file to `calibration_files/<robot-id>.json`. The scripts
+default to `--port COM6 --id kittu_lerobot`; pass your own values if they differ.
+
+### 2. Check the robot against the model
+
+```
+python hardware/check_robot.py --port COM6 --id kittu_lerobot
+```
+
+This prints the joint angles and the computed tool position without commanding any
+motion. Compare the position with a ruler measurement. The motors hold their position,
+so do not force the arm.
+
+### 3. Dry run
+
+```
+python hardware/run_shapes_robot.py --shape circle --plane vertical
+```
+
+This plans and checks the motion. The robot does not need to be connected.
+
+### 4. Run on the robot
+
+```
+python hardware/run_shapes_robot.py --shape circle --plane vertical --execute
+```
+
+The arm moves to its zero pose, traces the shape and folds back to its rest pose. The
+motors stay on afterwards; add `--release` to switch them off. Ctrl+C stops the shape,
+and the arm then folds to rest.
+
+### 5. Improve the accuracy with learning
+
+```
+python hardware/run_shapes_robot.py --shape circle --plane vertical --execute --learn
+```
+
+The servos lag behind their commands and sag under gravity in nearly the same way every
+run. With `--learn`, the script measures this error and corrects the commands of the next
+run (iterative learning control). Repeat the command until the printed error stops
+falling.
+
+- The correction is stored in `results/ilc_<shape>_<plane>_<rate>hz.npz`.
+- It is only applied when `--learn` is given.
+- It restarts from zero if the size, position or timing of the shape changes.
+- `--learn --reset` deletes it and starts again.
+
+`--p-gain`, `--d-gain` and `--dead-zone` adjust the servos' own position controllers.
+
+### Safety checks
+
+A plan is rejected before the robot moves if, at any point on the shape:
+
+- the inverse kinematics does not converge to within 0.05 mm
+- a joint comes within 5° of its limit
+- the tool point is below 2 cm, or the wrist is below 6 cm
+- a joint would have to move faster than 60°/s
+
+While moving, the script aborts if a joint is more than 15° away from its command.
+
+These height limits apply to the **commanded** path. Without learning, the real arm sags
+below it: in our `table` runs, commanded at 30 mm, the tool point dropped to 8–11 mm.
+Raise `z` in `TABLE` (`src/trajectory.py`) for the first runs on a new robot.
+
+## Results
+
+| Test | Result |
+|---|---|
+| Forward kinematics against MuJoCo, 1000 random poses | max error 0.22 mm |
+| Inverse kinematics, 500 random reachable targets | 471 solved (94.2 %), no joint-limit violations |
+| Simulated tracking, all shapes and planes | RMS error 0.32–0.36 mm, max 0.67 mm |
+
+Tracking error on the real robot, from the logs in `results/`:
+
+| Shape | Plane | Learned correction | RMS error | Max error |
+|---|---|---|---|---|
+| Circle | vertical | yes | 2.2 mm | 6.8 mm |
+| Square | vertical | yes | 6.7 mm | 12.9 mm |
+| Triangle | vertical | no | 12.4 mm | 26.4 mm |
+| Rectangle | vertical | no | 16.3 mm | 29.2 mm |
+| Circle | table | no | 17.0 mm | 26.1 mm |
+| Square | table | no | 17.1 mm | 25.5 mm |
+| Triangle | table | no | 17.0 mm | 26.1 mm |
+| Rectangle | table | no | 18.1 mm | 28.0 mm |
+
+The real-robot position is computed from the measured joint angles with our forward
+kinematics, so errors in the calibration or the mechanics are not included.
+
+## Brief description of the main files
+
+```
+lerobot_ik_project/
+|-- README.md
+|-- requirements.txt              Python dependencies (simulation, tests and dry run)
+|
+|-- src/
+|   |-- forward_kinematics.py     FK from the DH parameters: joint angles -> tool pose
+|   |-- jacobian.py               Geometric Jacobian
+|   |-- inverse_kinematics.py     Damped least-squares position IK (used by the tests)
+|   |-- trajectory.py             Shapes, planes and smooth time scaling
+|   |-- planner.py                IK along the path, safety checks, approach and retreat
+|   `-- robot_control.py          Earlier closed-loop Cartesian controller (not used by the demo)
+|
+|-- sim/
+|   `-- run_shapes_mujoco.py      Runs the shapes in MuJoCo
+|
+|-- hardware/
+|   |-- check_robot.py            Compares the robot's readings with the model
+|   |-- robot_io.py               Servo communication and the dry-run stand-in
+|   `-- run_shapes_robot.py       Final demonstration on the SO-101, with learning
+|
+|-- tests/
+|   |-- test_fk.py                FK against MuJoCo
+|   |-- test_ik.py                IK on reachable and unreachable targets
+|   |-- test_ik_random_500.py     IK on 500 random targets
+|   `-- view_fk.py                Draws the computed frames on the model
+|
+|-- calibration_files/            Robot calibration (one file per robot)
+|-- model_files/                  MuJoCo model and meshes of the SO-101
+|-- results/                      Plots, logs (CSV) and learned corrections (NPZ)
+|
+|-- so101_utils.py                Course utilities for the servos (used by robot_io.py)
+`-- so101_*.py, run_mujoco_simulation.py    Other course utilities and templates
+```

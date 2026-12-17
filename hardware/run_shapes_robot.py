@@ -13,14 +13,14 @@ Options: --shape square|rectangle|triangle|circle|waypoints, --plane vertical|ho
 
 Pipeline
   read current joints -> plan (IK at every sample, warm-started) -> safety checks on the
-  whole plan -> ask for confirmation -> stream joint targets at a fixed rate to the servos
+  whole plan -> move to the zero pose -> stream joint targets at a fixed rate to the servos
   (their internal position controllers track them) -> monitor the measured joints every
   tick and abort if they deviate -> retreat -> fold to the rest pose -> log + plot.
   Every run: current pose -> zero pose -> approach -> shape -> retreat -> rest pose (motors stay
   on and hold it; --release switches them off).
 
 Safety
-  * nothing moves without --execute and a typed confirmation
+  * nothing moves without --execute (with it, the arm starts moving at once, no prompt)
   * the full plan is checked before moving: IK converged everywhere, joint limits with
     5 deg margin, tool and wrist above the table, no joint jumps
   * abort if a measured joint is more than ABORT_DEG away from its command (blocked or
