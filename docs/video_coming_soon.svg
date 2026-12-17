@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 70" width="460" height="70" role="img" aria-label="Video coming soon">
+  <title>Video coming soon</title>
+  <defs>
+    <!-- red text with a bright band that sweeps across it -->
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="460" y2="0" spreadMethod="repeat">
+      <stop offset="0" stop-color="#e0101b"/>
+      <stop offset="0.38" stop-color="#e0101b"/>
+      <stop offset="0.5" stop-color="#ffa3a3"/>
+      <stop offset="0.62" stop-color="#e0101b"/>
+      <stop offset="1" stop-color="#e0101b"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="-230 0" to="230 0" dur="2.8s" repeatCount="indefinite"/>
+    </linearGradient>
+    <path id="star" d="M0-10 Q1.2-1.2 10 0 Q1.2 1.2 0 10 Q-1.2 1.2 -10 0 Q-1.2-1.2 0-10Z"/>
+    <style>
+      .s { animation: twinkle 2.4s ease-in-out infinite; }
+      @keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .s { animation: none; } }
+    </style>
+  </defs>
+  <text x="230" y="46" text-anchor="middle" textLength="360" lengthAdjust="spacingAndGlyphs" font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="800" fill="url(#shine)">Video coming soon</text>
+  <g fill="#ff3b3b">
+    <g transform="translate(24 26)"><use href="#star" class="s"/></g>
+    <g transform="translate(38 52) scale(.55)"><use href="#star" class="s" style="animation-delay:-.8s"/></g>
+    <g transform="translate(150 10) scale(.6)"><use href="#star" class="s" style="animation-delay:-1.5s"/></g>
+    <g transform="translate(262 60) scale(.55)"><use href="#star" class="s" style="animation-delay:-.4s"/></g>
+    <g transform="translate(338 11) scale(.65)"><use href="#star" class="s" style="animation-delay:-2s"/></g>
+    <g transform="translate(424 20) scale(.6)"><use href="#star" class="s" style="animation-delay:-1.1s"/></g>
+    <g transform="translate(438 46)"><use href="#star" class="s" style="animation-delay:-1.7s"/></g>
+  </g>
+</svg>

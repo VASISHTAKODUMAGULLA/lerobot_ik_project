@@ -52,22 +52,22 @@ HOW TO ADD A VIDEO
 2. Drag the .mp4 file into the editor, on the empty line under the right heading.
    GitHub uploads it and inserts a link (https://github.com/user-attachments/assets/...).
 3. Keep that link alone on its own line, with an empty line above and below, so that it
-   shows as a player. Delete the "Video coming soon" line and commit.
+   shows as a player. Delete the <img ... "Video coming soon"> line and commit.
 Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to YouTube and use
    [![Title](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
 -->
 
 ### Shapes on the vertical plane
 
-*Video coming soon.*
+<img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
 
 ### Shapes above the table
 
-*Video coming soon.*
+<img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
 
 ### Before and after learning
 
-*Video coming soon.*
+<img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
 
 ## Installation/setup instructions
 
@@ -283,6 +283,7 @@ lerobot_ik_project/
 |   |-- test_ik_random_500.py     IK on 500 random targets
 |   `-- view_fk.py                Draws the computed frames on the model
 |
+|-- docs/                         Images for this README
 |-- calibration_files/            Robot calibration (one file per robot)
 |-- model_files/                  MuJoCo model and meshes of the SO-101
 |-- results/                      Plots, logs (CSV) and learned corrections (NPZ)
