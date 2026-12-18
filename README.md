@@ -57,15 +57,12 @@ Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to 
    [![Title](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
 -->
 
-### Shapes above the table
-
-
-
+### Robot making shapes on the table on a horizontal plane:
 https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
 
 
 
-### Before and after learning
+### Robot making shapes using voice commands:
 
 <img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
 
