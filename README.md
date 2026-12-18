@@ -57,13 +57,9 @@ Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to 
    [![Title](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
 -->
 
-### Shapes on the vertical plane
-
-<img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
-
 ### Shapes above the table
 
-<img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
+<img src="docs/video_coming_soon.svg">
 
 ### Before and after learning
 
