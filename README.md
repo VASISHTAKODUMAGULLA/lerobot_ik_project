@@ -59,7 +59,11 @@ Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to 
 
 ### Shapes above the table
 
-<img src="docs/video_coming_soon.svg">
+
+
+https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
+
+
 
 ### Before and after learning
 
