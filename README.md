@@ -66,7 +66,7 @@ https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
 
 
 
-### Robot making shapes using voice commands:
+### Robotic action using AI voice-based commands:
 
 <!-- <img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345"> -->
 
