@@ -1,3 +1,7 @@
+
+
+
+
 # Lerobot Inverse Kinematics
 
 Cartesian shape tracing with the LeRobot SO-101 arm, in MuJoCo and on the real robot.
@@ -64,7 +68,9 @@ https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
 
 ### Robot making shapes using voice commands:
 
-<img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345">
+<!-- <img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345"> -->
+
+https://github.com/user-attachments/assets/8fab29e9-7113-4c86-b4fb-9cf8ae847279
 
 ## Installation/setup instructions
 
