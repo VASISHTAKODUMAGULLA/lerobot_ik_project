@@ -1,80 +1,70 @@
+"""
+Validate src/forward_kinematics.py against the MuJoCo model of the SO-101.
+
+    python tests/test_fk.py path/to/SO-ARM100/Simulation/SO101/scene.xml
+
+Both sides compute the SAME point for the same joint angles:
+    FK     : tool centre point {6}, expressed in the MuJoCo base frame
+    MuJoCo : the point on the wrist-roll axis level with the site 'gripperframe'
+             (= tool centre point, centred between the jaws)
+"""
+import os
 import sys
-sys.path.append("../src")          # adjust if needed
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 import numpy as np
 import mujoco
-import mujoco.viewer
-from forward_kinematics import forward_kinematics, fk_pos_rot
+from forward_kinematics import forward_kinematics, JOINT_LIMITS
 
-# -------------------------------------------------
-# Load MuJoCo model
-# -------------------------------------------------
-model = mujoco.MjModel.from_xml_path("/home/nao/lerobot/model_files/scene.xml")
-data  = mujoco.MjData(model)
+np.set_printoptions(suppress=True)
 
-# Joint names in the official model (order is important)
-JOINT_NAMES = [
-    "shoulder_pan",
-    "shoulder_lift",
-    "elbow_flex",
-    "wrist_flex",
-    "wrist_roll",
-    "gripper"
-]
+XML = sys.argv[1] if len(sys.argv) > 1 else "/home/nao/lerobot/model_files/scene.xml"
+model = mujoco.MjModel.from_xml_path(XML)
+data = mujoco.MjData(model)
 
-# Get the qpos addresses for these joints
-joint_ids = [model.joint(name).id for name in JOINT_NAMES]
-qpos_addrs = [model.jnt_qposadr[jid] for jid in joint_ids]
+JOINT_NAMES = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
+qpos_addrs = [model.jnt_qposadr[model.joint(n).id] for n in JOINT_NAMES]
+
 
 def set_joint_angles(q):
     """Set the robot to the given joint configuration (radians)."""
-    q = np.asarray(q, dtype=float).flatten()
-    for i, addr in enumerate(qpos_addrs):
-        data.qpos[addr] = q[i] if i < len(q) else 0.0
-    mujoco.mj_forward(model, data)   # update kinematics
+    for addr, qi in zip(qpos_addrs, q):
+        data.qpos[addr] = qi
+    mujoco.mj_forward(model, data)
 
-def get_mujoco_ee_pose():
-    """
-    Get end-effector position and orientation from MuJoCo.
-    We use the body called 'gripper' or the site if available.
-    Adjust the body name if needed.
-    """
-    # Try common body names
-    for name in ["gripper", "gripper_link", "moving_jaw_so101_v1", "wrist"]:
-        try:
-            body_id = model.body(name).id
-            pos = data.xpos[body_id].copy()
-            # Orientation as rotation matrix
-            mat = data.xmat[body_id].reshape(3, 3).copy()
-            return pos, mat
-        except KeyError:
-            continue
-    raise RuntimeError("Could not find end-effector body. Print model.body_names to check.")
 
-# -------------------------------------------------
-# Test configurations
-# -------------------------------------------------
+def get_mujoco_tool_point():
+    """Tool centre point according to MuJoCo: 'gripperframe' site projected onto the
+    wrist-roll axis (our DH model places the tool point on that axis)."""
+    j = model.joint("wrist_roll").id
+    a, u = data.xanchor[j], data.xaxis[j]
+    s = data.site_xpos[model.site("gripperframe").id]
+    return a + np.dot(s - a, u) * u
+
+
 test_configs = {
-    "Zero":          np.zeros(6),
-    "Stretched":     np.deg2rad([0, -30, 60, 30, 0, 0]),
-    "Random 1":      np.deg2rad([45, -20, 40, -10, 90, 0]),
-    "Random 2":      np.deg2rad([-30, 10, -50, 20, -45, 0]),
+    "Zero":      np.deg2rad([0, 0, 0, 0, 0]),
+    "Stretched": np.deg2rad([0, -30, 60, 30, 0]),
+    "Random 1":  np.deg2rad([45, -20, 40, -10, 90]),
+    "Random 2":  np.deg2rad([-30, 10, -50, 20, -45]),
 }
 
-print(f"{'Config':<12} {'FK pos':<30} {'MuJoCo pos':<30} {'Error (mm)':<12}")
-print("-" * 90)
-
+print(f"{'Config':<12} {'FK pos [mm]':<28} {'MuJoCo pos [mm]':<28} {'Error (mm)':<10}")
+print("-" * 82)
 for name, q in test_configs.items():
-    # Your FK
-    pos_fk, R_fk = fk_pos_rot(q)
-
-    # MuJoCo
+    pos_fk, _ = forward_kinematics(q, return_matrix=False, in_mujoco_frame=True)
     set_joint_angles(q)
-    pos_mj, R_mj = get_mujoco_ee_pose()
+    pos_mj = get_mujoco_tool_point()
+    err = np.linalg.norm(pos_fk - pos_mj) * 1000
+    print(f"{name:<12} {str(np.round(pos_fk * 1000, 1)):<28} {str(np.round(pos_mj * 1000, 1)):<28} {err:8.2f}")
 
-    error = np.linalg.norm(pos_fk - pos_mj) * 1000  # mm
-
-    print(f"{name:<12} {np.round(pos_fk,4)}  {np.round(pos_mj,4)}  {error:8.2f}")
-
-print("\nDone. If errors are consistently < 10–15 mm, your FK is good.")
-print("Larger systematic errors usually mean DH parameter or frame definition mismatch.")
+rng = np.random.default_rng(0)
+errors = []
+for q in rng.uniform(JOINT_LIMITS[:, 0], JOINT_LIMITS[:, 1], (1000, 5)):
+    pos_fk, _ = forward_kinematics(q, return_matrix=False, in_mujoco_frame=True)
+    set_joint_angles(q)
+    errors.append(np.linalg.norm(pos_fk - get_mujoco_tool_point()) * 1000)
+errors = np.array(errors)
+print(f"\n1000 random configurations: max error {errors.max():.2f} mm, mean {errors.mean():.2f} mm")
+print("RESULT:", "PASS" if errors.max() < 1.0 else "FAIL", "(limit 1 mm)")

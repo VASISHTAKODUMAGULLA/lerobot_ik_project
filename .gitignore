@@ -1,0 +1,12 @@
+# virtual environment
+/Scripts/
+/Lib/
+/Include/
+/pyvenv.cfg
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Vosk speech model (download separately, see src/voice/voice_control.py)
+/models/
