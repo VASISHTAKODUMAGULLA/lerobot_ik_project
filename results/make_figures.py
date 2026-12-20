@@ -4,9 +4,10 @@ Make the README figures from the real-robot logs in results/ (no robot needed).
     python results/make_figures.py
 
 Run it again after new runs; it reads robot_<shape>_<plane>.csv and writes
-results/figures/robot_vertical.png and results/figures/robot_table.png.
+robot_vertical.png, robot_table.png and robot_waypoints.png in results/figures/.
 """
 import os
+import sys
 import csv
 
 import numpy as np
@@ -16,6 +17,9 @@ import matplotlib.pyplot as plt
 
 RESULTS = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(RESULTS, "figures")
+sys.path.insert(0, os.path.join(RESULTS, "..", "src"))
+from trajectory import DEMO_WAYPOINTS
+
 SHAPES = ["circle", "square", "triangle", "rectangle"]
 INK, MUTED, BLUE = "#191919", "#666666", "#257de0"
 
@@ -86,7 +90,36 @@ def table():
     finish(fig, axes[0, 0], "robot_table.png")
 
 
+def waypoints():
+    """The 3D waypoint path: the path in space, and each coordinate over time."""
+    des, meas, t, learned = load("waypoints", "vertical")
+    fig = plt.figure(figsize=(12, 5), layout="constrained")
+    grid = fig.add_gridspec(3, 2, width_ratios=[1, 1.15])
+    ax = fig.add_subplot(grid[:, 0], projection="3d")
+    ax.plot(*meas.T, color=BLUE, lw=2, label="Measured")
+    ax.plot(*des.T, "--", color=INK, lw=1.3, label="Desired")
+    points = np.array(DEMO_WAYPOINTS[:-1]) * 1000              # the last point is P1 again
+    ax.scatter(*points.T, color=INK, s=22, depthshade=False)
+    for k, p in enumerate(points):
+        ax.text(p[0], p[1], p[2] + 6, "P1 = P6" if k == 0 else f"P{k + 1}", color=INK)
+    ax.set(xlabel="x, forward [mm]", ylabel="y, left [mm]", zlabel="z, up [mm]")
+    ax.set_box_aspect(np.ptp(des, axis=0), zoom=0.85)
+    ax.locator_params(nbins=5)
+    ax.view_init(elev=25, azim=-60)
+    title(ax, "waypoints", des, meas, learned)
+    first = None
+    for k, name in enumerate(["x", "y", "z"]):
+        a = fig.add_subplot(grid[k, 1], sharex=first)
+        first = first or a
+        draw(a, t, des[:, k], t, meas[:, k])
+        a.set_ylabel(f"{name} [mm]")
+        a.tick_params(labelbottom=k == 2)
+    a.set_xlabel("Time [s]")
+    finish(fig, ax, "robot_waypoints.png")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     vertical()
     table()
+    waypoints()

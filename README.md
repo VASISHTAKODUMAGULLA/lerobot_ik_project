@@ -32,6 +32,11 @@ The arm traces a square, rectangle, triangle, circle or a 3D waypoint path, and 
 *Shapes traced by the real SO-101 in the vertical plane. All four runs use the
 learned correction.*
 
+![3D waypoint path traced by the real robot, with x, y and z over time](results/figures/robot_waypoints.png)
+
+*The 3D waypoint path traced by the real SO-101 with the learned correction. Left: the path
+in space. Right: each coordinate over time.*
+
 ### How it works
 
 1. **Trajectory** (`trajectory.py`): the shape becomes a smooth Cartesian path with quintic
@@ -230,7 +235,20 @@ The planes are set at the bottom of `src/trajectory.py`:
 | `horizontal` | flat, 12 cm above the table |
 | `table` | flat, 3 cm above the table |
 
-`waypoints` is a fixed 3D path, so `--plane` does not change it.
+`waypoints` is a fixed 3D path, so `--plane` does not change it. The tool moves in straight
+lines through six points and ends where it started, which takes about 16 s with the default
+timing:
+
+| Waypoint | x [mm] | y [mm] | z [mm] |
+|---|---|---|---|
+| P1 | 220 | 0 | 150 |
+| P2 | 250 | 60 | 120 |
+| P3 | 180 | 80 | 200 |
+| P4 | 160 | -40 | 180 |
+| P5 | 260 | -70 | 100 |
+| P6 (same as P1) | 220 | 0 | 150 |
+
+To trace your own path, change `DEMO_WAYPOINTS` in `src/trajectory.py` (in metres).
 
 ### Tests
 
@@ -334,7 +352,7 @@ Raise `z` in `TABLE` (`src/trajectory.py`) for the first runs on a new robot.
 
 ### Real robot
 
-Learning reduced the RMS tracking error from 12–18 mm to 1–2.5 mm:
+Learning reduced the RMS tracking error from 12–18 mm to 1–3.5 mm:
 
 | Shape | Plane | RMS without learning | RMS with learning | Max without learning | Max with learning |
 |---|---|---|---|---|---|
@@ -346,6 +364,7 @@ Learning reduced the RMS tracking error from 12–18 mm to 1–2.5 mm:
 | Square | vertical | 14.7 mm | **2.1 mm** | 26.0 mm | 5.7 mm |
 | Triangle | vertical | 12.4 mm | **1.9 mm** | 26.4 mm | 5.6 mm |
 | Rectangle | vertical | 16.3 mm | **2.5 mm** | 29.2 mm | 8.5 mm |
+| Waypoints | 3D path | 14.2 mm | **3.4 mm** | 28.3 mm | 8.7 mm |
 
 Each new run overwrites the previous log of the same shape and plane in `results/`, so most
 of the runs without learning are only in the git history.
