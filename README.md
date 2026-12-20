@@ -80,11 +80,11 @@ in the ready pose.
 
 <!--
 HOW TO ADD A VIDEO
-1. Open this README on GitHub (branch phase_3_real) and click the pencil icon.
+1. Open this README on GitHub (branch main) and click the pencil icon.
 2. Drag the .mp4 file into the editor, on the empty line under the right heading.
    GitHub uploads it and inserts a link (https://github.com/user-attachments/assets/...).
 3. Keep that link alone on its own line, with an empty line above and below, so that it
-   shows as a player. Delete the <img ... "Video coming soon"> line and commit.
+   shows as a player. Then commit.
 Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to YouTube and use
    [![Title](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
 -->
@@ -96,7 +96,7 @@ https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
 
 ### Robotic action using AI voice-based commands:
 
-The same shapes can be started by voice with `voice/voice_control.py`.
+The same shapes can be started by voice with `src/voice/voice_control.py`.
 
 **How it works**
 
@@ -113,9 +113,9 @@ Install the project first, including step 5 of the
 [installation instructions](#installationsetup-instructions), and step 4 for the real robot.
 
 ```
-python voice/voice_control.py               # dry run, the robot does not move
-python voice/voice_control.py --sim         # MuJoCo viewer
-python voice/voice_control.py --execute     # real robot
+python src/voice/voice_control.py               # dry run, the robot does not move
+python src/voice/voice_control.py --sim         # MuJoCo viewer
+python src/voice/voice_control.py --execute     # real robot
 ```
 
 Add `--keyboard` to type the words instead of speaking; this needs neither the microphone nor
@@ -147,8 +147,6 @@ moving, only "stop" and "quit" are accepted.
 
 **Video**
 
-<!-- <img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345"> -->
-
 https://github.com/user-attachments/assets/8fab29e9-7113-4c86-b4fb-9cf8ae847279
 
 ## Installation/setup instructions
@@ -158,10 +156,10 @@ https://huggingface.co/docs/lerobot/so101.
 
 You need Git and Python 3.12. Miniforge is recommended for managing the environment.
 
-### 1. Clone this branch
+### 1. Clone the repository
 
 ```
-git clone -b phase_3_real https://github.com/VASISHTAKODUMAGULLA/lerobot_ik_project.git
+git clone https://github.com/VASISHTAKODUMAGULLA/lerobot_ik_project.git
 cd lerobot_ik_project
 ```
 
@@ -369,18 +367,19 @@ lerobot_ik_project/
 |   |-- jacobian.py               Geometric Jacobian
 |   |-- inverse_kinematics.py     Damped least-squares position IK (used by the tests)
 |   |-- trajectory.py             Shapes, planes and smooth time scaling
-|   `-- planner.py                IK along the path, safety checks, approach and retreat
+|   |-- planner.py                IK along the path, safety checks, approach and retreat
+|   `-- voice/
+|       `-- voice_control.py      Starts the shapes by voice (Vosk, offline)
 |
 |-- sim/
-|   `-- run_shapes_mujoco.py      Runs the shapes in MuJoCo
+|   |-- run_shapes_mujoco.py      Runs the shapes in MuJoCo
+|   `-- so101_mujoco_utils.py     Course utilities for MuJoCo (not used by the demo)
 |
 |-- hardware/
 |   |-- check_robot.py            Compares the robot's readings with the model
 |   |-- robot_io.py               Servo communication and the dry-run stand-in
-|   `-- run_shapes_robot.py       Final demonstration on the SO-101, with learning
-|
-|-- voice/
-|   `-- voice_control.py          Starts the shapes by voice (Vosk, offline)
+|   |-- run_shapes_robot.py       Final demonstration on the SO-101, with learning
+|   `-- so101_utils.py            Course utilities for the servos (used by robot_io.py)
 |
 |-- tests/
 |   |-- test_fk.py                FK against MuJoCo
@@ -388,13 +387,9 @@ lerobot_ik_project/
 |   |-- test_ik_random_500.py     IK on 500 random targets
 |   `-- view_fk.py                Draws the computed frames on the model
 |
-|-- docs/                         Images for this README
 |-- calibration_files/            Robot calibration (one file per robot)
 |-- model_files/                  MuJoCo model and meshes of the SO-101
-|-- results/                      Plots, logs (CSV) and learned corrections (NPZ)
-|   |-- make_figures.py           Draws the README figures from the logs
-|   `-- figures/                  README figures
-|
-|-- so101_utils.py                Course utilities for the servos (used by robot_io.py)
-`-- so101_*.py, run_mujoco_simulation.py    Other course utilities and templates
+`-- results/                      Plots, logs (CSV) and learned corrections (NPZ)
+    |-- make_figures.py           Draws the README figures from the logs
+    `-- figures/                  README figures
 ```

@@ -12,8 +12,9 @@ import json
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+HERE = os.path.dirname(os.path.abspath(__file__))            # so101_utils.py is in this folder
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
 
 JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll"]
 MIN_RANGE_TICKS = 1000        # a calibrated body joint should span at least ~90 deg (4096 ticks = 360 deg)

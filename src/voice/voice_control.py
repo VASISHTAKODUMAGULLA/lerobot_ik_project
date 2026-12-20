@@ -11,10 +11,10 @@ Setup (once):
     into models/, so that the folder models/vosk-model-small-en-us-0.15/ exists.
 
 Run (from the repository root):
-    python voice/voice_control.py                 # dry run: the robot does not move
-    python voice/voice_control.py --sim           # MuJoCo viewer instead of the robot
-    python voice/voice_control.py --execute       # real robot
-    python voice/voice_control.py --keyboard      # type the words instead of speaking
+    python src/voice/voice_control.py                 # dry run: the robot does not move
+    python src/voice/voice_control.py --sim           # MuJoCo viewer instead of the robot
+    python src/voice/voice_control.py --execute       # real robot
+    python src/voice/voice_control.py --keyboard      # type the words instead of speaking
 Other options (--p-gain, --circle-time, ...) are passed on to run_shapes_robot.py.
 
 Say:
@@ -37,7 +37,7 @@ import runpy
 import argparse
 import threading
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 for p in (os.path.join(ROOT, "src"), os.path.join(ROOT, "hardware")):
     if p not in sys.path:
         sys.path.insert(0, p)

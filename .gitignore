@@ -8,5 +8,5 @@
 __pycache__/
 *.pyc
 
-# Vosk speech model (download separately, see voice/voice_control.py)
+# Vosk speech model (download separately, see src/voice/voice_control.py)
 /models/
