@@ -281,7 +281,7 @@ if __name__ == "__main__":
             time.sleep(0.5)
             fold_to_rest(robot, dt)
         except KeyboardInterrupt:
-            print("second Ctrl+C: releasing - support the arm!")
+            print("second Ctrl+C: aborting!")
     finally:
         # Torque stays on by default: the arm holds the rest pose. --release switches it off
         # (the folded rest pose leans on the arm's own stops, so it settles there).

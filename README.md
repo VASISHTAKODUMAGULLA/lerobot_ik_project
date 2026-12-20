@@ -48,6 +48,36 @@ learned correction; the triangle and rectangle do not.*
 Positions use frame {0}, which lies on the table directly below the shoulder-pan axis:
 x forward, y left, z up.
 
+### Motion sequence
+
+Every run on the real robot follows the same sequence:
+
+**rest pose → zero pose → start of the shape → shape → ready pose → rest pose**
+
+| Stage | What the arm does |
+|---|---|
+| 1. Move to zero | Moves from its current pose, normally the rest pose, to the zero pose and waits 0.5 s |
+| 2. Approach | Moves from the zero pose to the first point of the shape and waits 0.5 s |
+| 3. Shape | Traces the shape, pausing 0.3 s at each corner or waypoint, then waits 0.5 s at the end |
+| 4. Retreat | Moves away from the shape to the ready pose |
+| 5. Fold to rest | Folds back to the rest pose, where the motors hold it |
+
+The three fixed poses, as joint angles in degrees:
+
+| Pose | Pan | Lift | Elbow | Wrist flex | Wrist roll | Description |
+|---|---|---|---|---|---|---|
+| Rest | 0 | -100 | 90 | 65 | 0 | Arm folded |
+| Zero | 0 | 0 | 0 | 0 | 0 | All joints at zero ("L" pose); the shape plan starts here |
+| Ready | 0 | -30 | 40 | 55 | 0 | Arm in front of the robot; also the first guess for the inverse kinematics |
+
+Only the shape itself is a Cartesian path solved with inverse kinematics. The other stages
+are smooth joint-space moves, so the tool does not follow a straight line during them. They
+are limited to 20°/s (stages 1 and 5) and 30°/s (stages 2 and 4). The tracking error is
+measured on the shape only.
+
+The simulation skips the zero pose: it starts at rest, goes straight to the shape and ends
+in the ready pose.
+
 ## Demo videos
 
 <!--
@@ -181,9 +211,13 @@ This plans and checks the motion. The robot does not need to be connected.
 python hardware/run_shapes_robot.py --shape circle --plane vertical --execute
 ```
 
-The arm moves to its zero pose, traces the shape and folds back to its rest pose. The
-motors stay on afterwards; add `--release` to switch them off. Ctrl+C stops the shape,
-and the arm then folds to rest.
+The arm moves to its zero pose, traces the shape and folds back to its rest pose (see
+[Motion sequence](#motion-sequence)). It can start from any pose, but starting from rest is
+recommended. Keep the space around the whole sequence clear, not only around the shape.
+
+The motors stay on afterwards; add `--release` to switch them off. Ctrl+C stops the motion:
+the arm holds its position briefly and then folds to rest. A second Ctrl+C stops the
+folding as well.
 
 ### 5. Improve the accuracy with learning
 
@@ -212,7 +246,10 @@ A plan is rejected before the robot moves if, at any point on the shape:
 - the tool point is below 2 cm, or the wrist is below 6 cm
 - a joint would have to move faster than 60°/s
 
-While moving, the script aborts if a joint is more than 15° away from its command.
+The moves between the poses and the shape are not checked for height or collisions.
+
+While moving, the script aborts if a joint is more than 15° away from its command. The arm
+then holds its position briefly and folds to rest.
 
 These height limits apply to the **commanded** path. Without learning, the real arm sags
 below it: in our `table` runs, commanded at 30 mm, the tool point dropped to 8–11 mm.
