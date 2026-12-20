@@ -29,8 +29,8 @@ The arm traces a square, rectangle, triangle, circle or a 3D waypoint path, and 
 
 ![Circle, square, triangle and rectangle traced by the real robot in the vertical plane](results/figures/robot_vertical.png)
 
-*Shapes traced by the real SO-101 in the vertical plane. The circle and square use the
-learned correction; the triangle and rectangle do not.*
+*Shapes traced by the real SO-101 in the vertical plane. All four runs use the
+learned correction.*
 
 ### How it works
 
@@ -89,7 +89,7 @@ Size limit: 10 MB per video on a free GitHub plan. For longer videos, upload to 
    [![Title](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://youtu.be/VIDEO_ID)
 -->
 
-### Robot making shapes on the table on a horizontal plane:
+### Robot shape tracing on the table in a horizontal plane:
 https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
 
 
@@ -336,7 +336,7 @@ Raise `z` in `TABLE` (`src/trajectory.py`) for the first runs on a new robot.
 
 ### Real robot
 
-Learning reduced the RMS tracking error in the `table` plane from 17–18 mm to 1–2 mm:
+Learning reduced the RMS tracking error from 12–18 mm to 1–2.5 mm:
 
 | Shape | Plane | RMS without learning | RMS with learning | Max without learning | Max with learning |
 |---|---|---|---|---|---|
@@ -345,12 +345,12 @@ Learning reduced the RMS tracking error in the `table` plane from 17–18 mm to 
 | Triangle | table | 17.0 mm | **1.2 mm** | 26.1 mm | 4.2 mm |
 | Rectangle | table | 18.1 mm | **1.8 mm** | 28.0 mm | 6.8 mm |
 | Circle | vertical | 15.1 mm | **2.2 mm** | 23.6 mm | 6.8 mm |
-| Square | vertical | – | **2.1 mm** | – | 5.7 mm |
-| Triangle | vertical | 12.4 mm | – | 26.4 mm | – |
-| Rectangle | vertical | 16.3 mm | – | 29.2 mm | – |
+| Square | vertical | 14.7 mm | **2.1 mm** | 26.0 mm | 5.7 mm |
+| Triangle | vertical | 12.4 mm | **1.9 mm** | 26.4 mm | 5.6 mm |
+| Rectangle | vertical | 16.3 mm | **2.5 mm** | 29.2 mm | 8.5 mm |
 
-A dash means that no log of such a run was kept. Each new run overwrites the previous log of
-the same shape and plane in `results/`, so the earlier runs are only in the git history.
+Each new run overwrites the previous log of the same shape and plane in `results/`, so most
+of the runs without learning are only in the git history.
 
 The real-robot position is computed from the measured joint angles with our forward
 kinematics, so errors in the calibration or the mechanics are not included.
