@@ -98,6 +98,65 @@ https://github.com/user-attachments/assets/74688bf3-e7c5-439f-875b-d1284975049d
 
 ### Robotic action using AI voice-based commands:
 
+The same shapes can be started by voice with `voice/voice_control.py`.
+
+**How it works**
+
+1. The microphone audio goes to [Vosk](https://alphacephei.com/vosk/), a speech recognition
+   model that runs offline on the computer.
+2. Vosk listens only for the command words below, so ordinary conversation is mostly ignored.
+3. The words select the shape, the plane and learning. Nothing moves until you say **"go"**.
+4. The program then runs `hardware/run_shapes_robot.py` with those settings. The planning,
+   safety checks and [motion sequence](#motion-sequence) are the same as from the command line.
+
+**Setup**
+
+Complete the [installation](#installationsetup-instructions) first, then:
+
+```
+pip install vosk sounddevice
+```
+
+Download [vosk-model-small-en-us-0.15.zip](https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip)
+and unzip it into `models/`, so that the folder `models/vosk-model-small-en-us-0.15/` exists.
+
+**Run**
+
+```
+python voice/voice_control.py               # dry run, the robot does not move
+python voice/voice_control.py --sim         # MuJoCo viewer
+python voice/voice_control.py --execute     # real robot
+```
+
+Add `--keyboard` to type the words instead of speaking; this needs neither the microphone nor
+the Vosk model. For the real robot, also pass `--port` and `--id` if yours differ from the
+defaults. Other options, such as `--circle-time`, are passed on to `run_shapes_robot.py`
+(not with `--sim`).
+
+**Voice commands**
+
+| Say | Action |
+|---|---|
+| "circle", "square", "triangle", "rectangle" | Choose the shape |
+| "path" | Choose the 3D waypoint path |
+| "all" | Choose square, rectangle, triangle and circle, one after the other |
+| "vertical", "horizontal", "table" | Choose the plane (`vertical` at the start) |
+| "learn on", "learn off" | Turn the learned correction on or off (off at the start) |
+| "go" | Start the chosen shape |
+| "stop" | Before "go": cancel the choice. During a shape: stop, and the arm folds to rest |
+| "rest" | Move to the rest pose (real robot only) |
+| "quit" | End the program, after the current shape if one is running |
+
+Commands can be combined, for example **"circle table go"**. The plane and learning settings
+are kept for the next shape, but the shape must be chosen again each time. While the arm is
+moving, only "stop" and "quit" are accepted.
+
+> **Warning:** "stop" depends on the microphone and on the word being recognised. It is not an
+> emergency stop, so keep a hand on the power switch. With `--sim`, "stop" does not interrupt
+> the current shape; it only skips the remaining shapes of "all".
+
+**Video**
+
 <!-- <img src="docs/video_coming_soon.svg" alt="Video coming soon" width="345"> -->
 
 https://github.com/user-attachments/assets/8fab29e9-7113-4c86-b4fb-9cf8ae847279
@@ -316,6 +375,9 @@ lerobot_ik_project/
 |   |-- check_robot.py            Compares the robot's readings with the model
 |   |-- robot_io.py               Servo communication and the dry-run stand-in
 |   `-- run_shapes_robot.py       Final demonstration on the SO-101, with learning
+|
+|-- voice/
+|   `-- voice_control.py          Starts the shapes by voice (Vosk, offline)
 |
 |-- tests/
 |   |-- test_fk.py                FK against MuJoCo
